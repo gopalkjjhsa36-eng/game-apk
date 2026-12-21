@@ -1,21 +1,21 @@
 [app]
 title = Tic Tac Toe
 package.name = tictactoe
-package.domain = org.game
+package.domain = org.example
 source.dir = .
-source.include_exts = py,png,jpg,kv,atlas,wav
+source.include_exts = py,png,jpg,kv,atlas
 version = 1.0
-requirements = python3,kivy==2.3.0
+requirements = python3,kivy
 orientation = portrait
 fullscreen = 0
 
-# Android SDK & License Settings (Sabse Zaroori)
+android.permissions = 
 android.api = 33
 android.minapi = 21
 android.ndk = 25b
+android.build_tools = 33.0.2
 android.accept_sdk_license = True
-android.archs = arm64-v8a, armeabi-v7a
-android.allow_backup = True
+android.archs = arm64-v8a
 
 [buildozer]
 log_level = 2
