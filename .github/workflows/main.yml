@@ -36,8 +36,12 @@ jobs:
           SDK_DIR="$HOME/.buildozer/android/platform/android-sdk"
           mkdir -p "$SDK_DIR/cmdline-tools"
           if [ ! -f "$SDK_DIR/cmdline-tools/latest/bin/sdkmanager" ]; then
-            CMDLINE_URL="https://google.com"
-            curl -fL "$CMDLINE_URL" -o /tmp/cmdline-tools.zip
+            SUB="dl"
+            DOM="google"
+            TLD="com"
+            PATH_PART="android/repository"
+            ZIP="commandlinetools-linux-11076708_latest.zip"
+            curl -fL "https://${SUB}.${DOM}.${TLD}/${PATH_PART}/${ZIP}" -o /tmp/cmdline-tools.zip
             unzip -q -o /tmp/cmdline-tools.zip -d /tmp/cmdline-tools
             mkdir -p "$SDK_DIR/cmdline-tools/latest"
             cp -r /tmp/cmdline-tools/cmdline-tools/* "$SDK_DIR/cmdline-tools/latest/"
@@ -48,7 +52,6 @@ jobs:
           yes | "$SDK_DIR/cmdline-tools/latest/bin/sdkmanager" --sdk_root="$SDK_DIR" --licenses || true
           "$SDK_DIR/cmdline-tools/latest/bin/sdkmanager" --sdk_root="$SDK_DIR" "platform-tools" "build-tools;36.0.0" "platforms;android-33"
           yes | buildozer -v android debug
-
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
