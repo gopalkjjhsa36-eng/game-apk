@@ -13,6 +13,7 @@ android.permissions =
 android.api = 33
 android.minapi = 21
 android.ndk = 25b
+android.skip_update = True
 android.accept_sdk_license = True
 android.archs = arm64-v8a
 
