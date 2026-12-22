@@ -31,9 +31,20 @@ jobs:
           pip install --upgrade pip setuptools wheel
           pip install cython==0.29.33 buildozer
 
-      - name: Build APK with Buildozer
+      - name: Build with Buildozer
         run: |
+          SDK_DIR="$HOME/.buildozer/android/platform/android-sdk"
+          mkdir -p "$SDK_DIR/cmdline-tools"
+          if [ ! -f "$SDK_DIR/cmdline-tools/latest/bin/sdkmanager" ]; then
+            wget -q https://google.com -O /tmp/cmdline-tools.zip
+            unzip -q /tmp/cmdline-tools.zip -d /tmp/cmdline-tools
+            mkdir -p "$SDK_DIR/cmdline-tools/latest"
+            cp -r /tmp/cmdline-tools/cmdline-tools/* "$SDK_DIR/cmdline-tools/latest/"
+          fi
+          yes | "$SDK_DIR/cmdline-tools/latest/bin/sdkmanager" --sdk_root="$SDK_DIR" --licenses || true
+          "$SDK_DIR/cmdline-tools/latest/bin/sdkmanager" --sdk_root="$SDK_DIR" "platform-tools" "build-tools;36.0.0" "platforms;android-36"
           yes | buildozer -v android debug
+
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
