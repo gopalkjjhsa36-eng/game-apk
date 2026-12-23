@@ -10,10 +10,10 @@ orientation = portrait
 fullscreen = 0
 
 android.permissions = 
-android.api = 33
-android.minapi = 21
-android.ndk = 25b
-android.skip_update = True
+android.api = 34
+android.minapi = 24
+android.ndk = 28c
+android.skip_update = False
 android.accept_sdk_license = True
 android.archs = arm64-v8a
 
