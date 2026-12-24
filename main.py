@@ -306,7 +306,7 @@ class TicTacToeApp(App):
                 self.status_label.text = (
                     "Your Turn (X)"
                     if self.current_player == "X"
-                                        else "Computer's Turn (O)"
+                  else "Computer's Turn (O)"
                 )
             else:
                 self.status_label.text = f"Player {self.current_player}'s Turn"
