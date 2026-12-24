@@ -306,3 +306,76 @@ class TicTacToeApp(App):
                 self.status_label.text = (
                     "Your Turn (X)"
                     if self.current_player == "X"
+                                        else "Computer's Turn (O)"
+                )
+            else:
+                self.status_label.text = f"Player {self.current_player}'s Turn"
+
+    def ai_turn(self, dt):
+        if self.game_over:
+            self.busy = False
+            return
+
+        move = self.find_best_move("O") or self.find_best_move("X")
+        if move is None:
+            empty = [
+                (r, c)
+                for r in range(3)
+                for c in range(3)
+                if self.buttons[r][c].text == ""
+            ]
+            if empty:
+                move = random.choice(empty)
+
+        self.busy = False
+        if move is not None:
+            self.make_move(move[0], move[1], "O")
+
+    def find_best_move(self, player):
+        for r in range(3):
+            for c in range(3):
+                if self.buttons[r][c].text == "":
+                    self.buttons[r][c].text = player
+                    won = self.check_winner(player)
+                    self.buttons[r][c].text = ""
+                    if won:
+                        return (r, c)
+        return None
+
+    def check_winner(self, player):
+        b = self.buttons
+        for i in range(3):
+            if all(b[i][c].text == player for c in range(3)):
+                return True
+            if all(b[r][i].text == player for r in range(3)):
+                return True
+        if all(b[i][i].text == player for i in range(3)):
+            return True
+        if all(b[i][2 - i].text == player for i in range(3)):
+            return True
+        return False
+
+    def check_draw(self):
+        return all(
+            self.buttons[r][c].text != "" for r in range(3) for c in range(3)
+        )
+
+    def reset_game(self, instance=None):
+        Clock.unschedule(self.ai_turn)
+        if self.end_popup:
+            self.end_popup.dismiss()
+        self.current_player = "X"
+        self.game_over = False
+        self.busy = False
+        for r in range(3):
+            for c in range(3):
+                self.buttons[r][c].text = ""
+                self.buttons[r][c].color = (0, 0, 0, 1)
+        self.status_label.text = (
+            "Your Turn (X)" if self.vs_ai else "Player X's Turn"
+        )
+
+
+if __name__ == "__main__":
+    TicTacToeApp().run()
+
