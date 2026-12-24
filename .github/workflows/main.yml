@@ -58,5 +58,3 @@ jobs:
         with:
           name: TicTacToe-APK
           path: bin/*.apk
-              REPO="kivy/buildozer.git"
-              pip install "git+https://github.com{REPO}"
