@@ -2,8 +2,6 @@ import os
 import math
 import wave
 import struct
-import random
-import tempfile
 
 from kivy.app import App
 from kivy.uix.boxlayout import BoxLayout
@@ -18,23 +16,22 @@ from kivy.clock import Clock
 Window.clearcolor = (0.83, 0.97, 0.83, 1)
 
 
-def create_beep_sound(freq=600, duration=0.07):
+def create_beep_sound(folder, name, freq=600, duration=0.07):
     try:
-        sample_rate = 22050
-        n_samples = int(sample_rate * duration)
-        fd, path = tempfile.mkstemp(suffix=".wav")
-        os.close(fd)
-
-        with wave.open(path, "w") as wav_file:
-            wav_file.setnchannels(1)
-            wav_file.setsampwidth(2)
-            wav_file.setframerate(sample_rate)
-            frames = bytearray()
-            for i in range(n_samples):
-                val = int(16000 * math.sin(2 * math.pi * freq * (i / sample_rate)))
-                frames.extend(struct.pack("<h", val))
-            wav_file.writeframes(frames)
-
+        os.makedirs(folder, exist_ok=True)
+        path = os.path.join(folder, f"{name}.wav")
+        if not os.path.exists(path):
+            sample_rate = 22050
+            n_samples = int(sample_rate * duration)
+            with wave.open(path, "w") as wav_file:
+                wav_file.setnchannels(1)
+                wav_file.setsampwidth(2)
+                wav_file.setframerate(sample_rate)
+                frames = bytearray()
+                for i in range(n_samples):
+                    val = int(16000 * math.sin(2 * math.pi * freq * (i / sample_rate)))
+                    frames.extend(struct.pack("<h", val))
+                wav_file.writeframes(frames)
         return SoundLoader.load(path)
     except Exception:
         return None
@@ -42,6 +39,7 @@ def create_beep_sound(freq=600, duration=0.07):
 
 class TicTacToeApp(App):
     def build(self):
+        self.title = "Tic Tac Toe"
         self.current_player = "X"
         self.vs_ai = True
         self.sound_on = True
@@ -51,19 +49,20 @@ class TicTacToeApp(App):
         self.end_popup = None
         self.buttons = [[None for _ in range(3)] for _ in range(3)]
 
-        self.snd_x = create_beep_sound(700, 0.07)
-        self.snd_o = create_beep_sound(500, 0.07)
-        self.snd_win = create_beep_sound(1000, 0.22)
-        self.snd_lose = create_beep_sound(300, 0.22)
-        self.snd_btn = create_beep_sound(650, 0.06)
+        sound_dir = self.user_data_dir
+        self.snd_x = create_beep_sound(sound_dir, "beep_x", 700, 0.07)
+        self.snd_o = create_beep_sound(sound_dir, "beep_o", 500, 0.07)
+        self.snd_win = create_beep_sound(sound_dir, "beep_win", 1000, 0.22)
+        self.snd_lose = create_beep_sound(sound_dir, "beep_lose", 300, 0.22)
+        self.snd_btn = create_beep_sound(sound_dir, "beep_btn", 650, 0.06)
 
-        main_layout = BoxLayout(orientation="vertical", padding=18, spacing=12)
+        main_layout = BoxLayout(orientation="vertical", padding=8, spacing=8)
 
-        top_bar = BoxLayout(orientation="horizontal", size_hint=(1, 0.11), spacing=10)
+        top_bar = BoxLayout(orientation="horizontal", size_hint=(1, 0.08), spacing=8)
 
         self.status_label = Label(
             text="Your Turn (X)",
-            font_size="22sp",
+            font_size="21sp",
             bold=True,
             color=(0.0, 0.3, 0.0, 1),
             halign="left",
@@ -74,12 +73,13 @@ class TicTacToeApp(App):
 
         settings_btn = Button(
             text="Settings",
-            font_size="18sp",
+            font_size="15sp",
             bold=True,
             background_normal="",
             background_color=(1, 1, 1, 1),
             color=(0.0, 0.3, 0.0, 1),
-            size_hint=(0.36, 1),
+            size_hint=(0.24, 0.72),
+            pos_hint={"center_y": 0.5},
         )
         settings_btn.bind(on_press=self.open_settings)
         top_bar.add_widget(settings_btn)
@@ -87,23 +87,23 @@ class TicTacToeApp(App):
         main_layout.add_widget(top_bar)
 
         self.mode_btn = Button(
-            text="Mode: vs Computer (Tap to Switch)",
-            font_size="17sp",
+            text="Mode: vs Hard Computer (Tap to Switch)",
+            font_size="15sp",
             bold=True,
             background_normal="",
             background_color=(0.91, 0.97, 0.91, 1),
             color=(0.0, 0.3, 0.0, 1),
-            size_hint=(1, 0.09),
+            size_hint=(1, 0.06),
         )
         self.mode_btn.bind(on_press=self.switch_mode)
         main_layout.add_widget(self.mode_btn)
 
-        grid = GridLayout(cols=3, spacing=10, size_hint=(1, 0.68))
+        grid = GridLayout(cols=3, spacing=6, size_hint=(1, 0.86))
         for r in range(3):
             for c in range(3):
                 btn = Button(
                     text="",
-                    font_size="52sp",
+                    font_size="68sp",
                     bold=True,
                     background_normal="",
                     background_color=(0.93, 0.99, 0.93, 1),
@@ -115,19 +115,13 @@ class TicTacToeApp(App):
 
         main_layout.add_widget(grid)
 
-        restart_btn = Button(
-            text="Restart Match",
-            font_size="21sp",
-            bold=True,
-            background_normal="",
-            background_color=(0.0, 0.39, 0.0, 1),
-            color=(1, 1, 1, 1),
-            size_hint=(1, 0.12),
-        )
-        restart_btn.bind(on_press=self.reset_game)
-        main_layout.add_widget(restart_btn)
-
         return main_layout
+
+    def on_pause(self):
+        return True
+
+    def on_resume(self):
+        pass
 
     def play_sound(self, snd):
         if self.sound_on and snd:
@@ -141,13 +135,13 @@ class TicTacToeApp(App):
         self.play_sound(self.snd_btn)
         self.vs_ai = not self.vs_ai
         self.mode_btn.text = (
-            "Mode: vs Computer (Tap to Switch)"
+            "Mode: vs Hard Computer (Tap to Switch)"
             if self.vs_ai
             else "Mode: vs Friend (Tap to Switch)"
         )
         if hasattr(self, "popup_mode_btn") and self.popup_mode_btn:
             self.popup_mode_btn.text = (
-                "Mode: vs Computer" if self.vs_ai else "Mode: vs Friend"
+                "Mode: vs Hard Computer" if self.vs_ai else "Mode: vs Friend"
             )
         self.reset_game()
 
@@ -170,7 +164,7 @@ class TicTacToeApp(App):
         box.add_widget(self.popup_sound_btn)
 
         self.popup_mode_btn = Button(
-            text="Mode: vs Computer" if self.vs_ai else "Mode: vs Friend",
+            text="Mode: vs Hard Computer" if self.vs_ai else "Mode: vs Friend",
             font_size="18sp",
             bold=True,
             background_normal="",
@@ -306,76 +300,3 @@ class TicTacToeApp(App):
                 self.status_label.text = (
                     "Your Turn (X)"
                     if self.current_player == "X"
-                  else "Computer's Turn (O)"
-                )
-            else:
-                self.status_label.text = f"Player {self.current_player}'s Turn"
-
-    def ai_turn(self, dt):
-        if self.game_over:
-            self.busy = False
-            return
-
-        move = self.find_best_move("O") or self.find_best_move("X")
-        if move is None:
-            empty = [
-                (r, c)
-                for r in range(3)
-                for c in range(3)
-                if self.buttons[r][c].text == ""
-            ]
-            if empty:
-                move = random.choice(empty)
-
-        self.busy = False
-        if move is not None:
-            self.make_move(move[0], move[1], "O")
-
-    def find_best_move(self, player):
-        for r in range(3):
-            for c in range(3):
-                if self.buttons[r][c].text == "":
-                    self.buttons[r][c].text = player
-                    won = self.check_winner(player)
-                    self.buttons[r][c].text = ""
-                    if won:
-                        return (r, c)
-        return None
-
-    def check_winner(self, player):
-        b = self.buttons
-        for i in range(3):
-            if all(b[i][c].text == player for c in range(3)):
-                return True
-            if all(b[r][i].text == player for r in range(3)):
-                return True
-        if all(b[i][i].text == player for i in range(3)):
-            return True
-        if all(b[i][2 - i].text == player for i in range(3)):
-            return True
-        return False
-
-    def check_draw(self):
-        return all(
-            self.buttons[r][c].text != "" for r in range(3) for c in range(3)
-        )
-
-    def reset_game(self, instance=None):
-        Clock.unschedule(self.ai_turn)
-        if self.end_popup:
-            self.end_popup.dismiss()
-        self.current_player = "X"
-        self.game_over = False
-        self.busy = False
-        for r in range(3):
-            for c in range(3):
-                self.buttons[r][c].text = ""
-                self.buttons[r][c].color = (0, 0, 0, 1)
-        self.status_label.text = (
-            "Your Turn (X)" if self.vs_ai else "Player X's Turn"
-        )
-
-
-if __name__ == "__main__":
-    TicTacToeApp().run()
-
