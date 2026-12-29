@@ -297,6 +297,5 @@ class TicTacToeApp(App):
         else:
             self.current_player = "O" if player == "X" else "X"
             if self.vs_ai:
-                self.status_label.text = (
-                    "Your Turn (X)"
-                    if self.current_player == "X"
+                if self.current_player == "X":
+                    self.status_label.text = "Your Turn (X)"
