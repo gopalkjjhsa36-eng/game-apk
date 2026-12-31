@@ -49,12 +49,11 @@ class TicTacToeApp(App):
         self.end_popup = None
         self.buttons = [[None for _ in range(3)] for _ in range(3)]
 
-        sound_dir = self.user_data_dir
-        self.snd_x = create_beep_sound(sound_dir, "beep_x", 700, 0.07)
-        self.snd_o = create_beep_sound(sound_dir, "beep_o", 500, 0.07)
-        self.snd_win = create_beep_sound(sound_dir, "beep_win", 1000, 0.22)
-        self.snd_lose = create_beep_sound(sound_dir, "beep_lose", 300, 0.22)
-        self.snd_btn = create_beep_sound(sound_dir, "beep_btn", 650, 0.06)
+        self.snd_x = None
+        self.snd_o = None
+        self.snd_win = None
+        self.snd_lose = None
+        self.snd_btn = None
 
         main_layout = BoxLayout(orientation="vertical", padding=8, spacing=8)
 
@@ -114,8 +113,16 @@ class TicTacToeApp(App):
                 self.buttons[r][c] = btn
 
         main_layout.add_widget(grid)
-
+        Clock.schedule_once(self.init_sounds, 0.2)
         return main_layout
+
+    def init_sounds(self, dt):
+        sound_dir = self.user_data_dir
+        self.snd_x = create_beep_sound(sound_dir, "beep_x", 700, 0.07)
+        self.snd_o = create_beep_sound(sound_dir, "beep_o", 500, 0.07)
+        self.snd_win = create_beep_sound(sound_dir, "beep_win", 1000, 0.22)
+        self.snd_lose = create_beep_sound(sound_dir, "beep_lose", 300, 0.22)
+        self.snd_btn = create_beep_sound(sound_dir, "beep_btn", 650, 0.06)
 
     def on_pause(self):
         return True
@@ -295,7 +302,3 @@ class TicTacToeApp(App):
             self.show_end_screen(msg, (1.0, 0.65, 0.1, 1))
 
         else:
-            self.current_player = "O" if player == "X" else "X"
-            if self.vs_ai:
-                if self.current_player == "X":
-                    self.status_label.text = "Your Turn (X)"
