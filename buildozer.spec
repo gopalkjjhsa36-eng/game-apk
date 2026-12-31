@@ -17,7 +17,7 @@ android.ndk = 28c
 android.skip_update = False
 android.accept_sdk_license = True
 android.archs = arm64-v8a
-p4a.extra_args = --skip-prebuilt
+# p4a.extra_args =
 
 [buildozer]
 log_level = 2
